@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { GAMES } from '../data/games.js';
 
 export default function Layout({ children }) {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
   const close = () => setOpen(false);
   return (
     <>
@@ -26,7 +27,7 @@ export default function Layout({ children }) {
           </nav>
         </div>
       </header>
-      <main>{children}</main>
+      <main key={pathname} className="page">{children}</main>
     </>
   );
 }

@@ -11,13 +11,16 @@ export function GameHead({ title, desc, children }) {
   );
 }
 
-// Baris info di atas area bermain: ronde, progres, dan pil waktu.
+// Baris info di atas area bermain: ronde, progres, dan pil waktu (berdenyut merah di 5 detik terakhir).
 export function Meta({ left, mid, right, time }) {
+  const urgent = time != null && time > 0 && time <= 5;
   return (
     <div className="meta">
       <span>{left}</span>
-      {mid && <span>{mid}</span>}
-      {time != null ? <span className="pill" aria-label="Time left">{fmtTime(time)}</span> : right && <span>{right}</span>}
+      {mid && <span key={mid} className="mid">{mid}</span>}
+      {time != null
+        ? <span className={`pill${urgent ? ' urgent' : ''}`} aria-label="Time left">{fmtTime(time)}</span>
+        : right && <span>{right}</span>}
     </div>
   );
 }

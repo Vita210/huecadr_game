@@ -5,7 +5,7 @@ import { OFF } from '../data/levels.js';
 import { gradientGrid, rand } from '../lib/color.js';
 import { cleared, noteFor, TIMED_COLS, timedRows } from '../lib/rows.js';
 import { starsFor } from '../lib/scoring.js';
-import { useBest, useTimedRounds } from '../lib/timing.js';
+import { useBest, useEnter, useTimedRounds } from '../lib/timing.js';
 
 const DBG = import.meta.env.MODE === 'test';
 
@@ -72,6 +72,7 @@ function OffRound({ round, status, R, setFound }) {
   const [foundSet, setFoundSet] = useState(() => new Set());
   const [bad, setBad] = useState([]);
   const misses = useRef(0);
+  const enter = useEnter(1000);
   // Ref = sumber kebenaran, supaya ketukan beruntun cepat tetap benar.
   const selRef = useRef(null);
   const foundRef = useRef(new Set());
@@ -100,10 +101,10 @@ function OffRound({ round, status, R, setFound }) {
   };
 
   return (
-    <div className="tiles" style={{ '--cols': OFF.cols }} role="group" aria-label="Gradient tiles">
+    <div className={`tiles${enter ? ' enter' : ''}${status === 'between' ? ' cleared' : ''}`} style={{ '--cols': OFF.cols }} role="group" aria-label="Gradient tiles">
       {setup.order.map((tile, p) => (
         <button key={p} className={`tile${sel === p ? ' sel' : ''}${foundSet.has(p) ? ' found' : ''}${bad.includes(p) ? ' miss' : ''}`}
-          style={{ background: setup.grid[tile].css }} onClick={() => click(p)}
+          style={{ background: setup.grid[tile].css, '--i': p }} onClick={() => click(p)}
           aria-label={`Tile ${p + 1}${foundSet.has(p) ? ', found' : ''}`} {...(DBG ? { 'data-i': tile } : {})} />
       ))}
     </div>

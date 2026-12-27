@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Confetti from '../components/Confetti.jsx';
 import { GameHead } from '../components/Game.jsx';
 import { HUEDLE } from '../data/levels.js';
 import { dayCode, hsl, hueDiff, hueDir, rand, seeded } from '../lib/color.js';
@@ -30,10 +31,32 @@ function bumpStreak() {
   save('huedle:streak', { date: today, count: s.date === dayCode(-1) ? s.count + 1 : 1 });
 }
 
+// Satu gambar per hari: semua orang mendapat gambar yang sama pada tanggal yang sama.
 export default function Huedle() {
-  const [mode, setMode] = useState('daily');
-  const [nonce, setNonce] = useState(0);
-  return <HuedleGame key={mode + nonce} mode={mode} onPractice={() => { setMode('practice'); setNonce((n) => n + 1); }} />;
+  const [code, setCode] = useState(dayCode());
+  useEffect(() => {
+    const id = setInterval(() => setCode(dayCode()), 30000); // ganti hari -> gambar baru
+    return () => clearInterval(id);
+  }, []);
+  return <HuedleGame key={code} code={code} />;
+}
+
+function msToMidnight() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(24, 0, 0, 0);
+  return next - now;
+}
+
+function NextPicture() {
+  const [ms, setMs] = useState(msToMidnight());
+  useEffect(() => {
+    const id = setInterval(() => setMs(msToMidnight()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const s = Math.floor(ms / 1000);
+  const f = (n) => String(n).padStart(2, '0');
+  return <p className="next">Next picture in <b>{f(Math.floor(s / 3600))}:{f(Math.floor((s % 3600) / 60))}:{f(s % 60)}</b></p>;
 }
 
 // Tiga adegan SVG sederhana. Ganti dengan gambarmu sendiri; yang penting ada lingkaran penanda.
@@ -42,7 +65,7 @@ function Scene({ t }) {
   const ring = (cx, cy, r) => (
     <>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(0,0,0,.4)" strokeWidth="3.5" />
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="3 2" />
+      <circle className="ring" cx={cx} cy={cy} r={r} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="3 2" />
     </>
   );
   if (t.scene === 0) {
@@ -85,20 +108,20 @@ function Slider({ label, min, max, value, onChange, track }) {
   );
 }
 
-function HuedleGame({ mode, onPractice }) {
-  const code = dayCode();
-  const target = useMemo(() => (mode === 'daily' ? makeTarget(seeded(code * 7 + 13)) : makeTarget()), [mode, code]);
-  const [guesses, setGuesses] = useState(() => (mode === 'daily' ? load('huedle:' + code, { guesses: [] }).guesses : []));
+function HuedleGame({ code }) {
+  const target = useMemo(() => makeTarget(seeded(code * 7 + 13)), [code]);
+  const [guesses, setGuesses] = useState(() => load('huedle:' + code, { guesses: [] }).guesses);
   const [cur, setCur] = useState({ h: 180, s: 50, l: 50 });
+  const [fresh, setFresh] = useState(-1); // indeks tebakan yang baru dikirim (untuk animasi balik kartu)
   const won = guesses.some((g) => allExact(judge(g, target)));
   const over = won || guesses.length >= MAX;
 
   const submit = () => {
     const next = [...guesses, cur];
     setGuesses(next);
-    const w = allExact(judge(cur, target));
-    if (mode === 'daily') save('huedle:' + code, { guesses: next });
-    if (mode === 'daily' && w) bumpStreak();
+    setFresh(next.length - 1);
+    save('huedle:' + code, { guesses: next });
+    if (allExact(judge(cur, target))) bumpStreak();
   };
 
   if (over) {
@@ -107,6 +130,7 @@ function HuedleGame({ mode, onPractice }) {
     const val = (c) => `H ${c.h} S ${c.s} L ${c.l}`;
     return (
       <div className="wrap game">
+        {won && <Confetti />}
         <div className="card head"><h1>Huedle</h1><p>Your Result</p></div>
         <section className="card result-card">
           <p className={won ? 'verdict ok' : 'verdict bad'}>{won ? `Correct on guess ${guesses.length} of ${MAX}` : 'Out of guesses. Here is the real color.'}</p>
@@ -115,8 +139,8 @@ function HuedleGame({ mode, onPractice }) {
             <div><div className="block" style={{ background: hsl(last.h, last.s, last.l) }} /><small>Your Guess: {val(last)}</small></div>
           </div>
           <dl className="stats"><div><dt>Streak</dt><dd>{days} {days === 1 ? 'day' : 'days'}</dd></div></dl>
-          <button className="btn primary" onClick={onPractice}>Play Again</button>
-          <Link className="btn secondary" to="/">Back to Menu</Link>
+          <NextPicture />
+          <Link className="btn primary" to="/">Back to Menu</Link>
         </section>
       </div>
     );
@@ -125,7 +149,7 @@ function HuedleGame({ mode, onPractice }) {
   const rainbow = [0, 60, 120, 180, 240, 300, 360].map((x) => hsl(x, 75, 55)).join(',');
   return (
     <div className="wrap game">
-      <GameHead title="Huedle" desc="Slide H, S, and L to match the circled color." />
+      <GameHead title="Huedle" desc="Slide H, S, and L to match the circled color. A new picture arrives every day." />
       <div className="scene"><Scene t={target} /></div>
       <section className="card controls">
         <p className="muted sm">Green is exact, yellow is close, gray is far. Arrows show which way to move the slider. You have {MAX} guesses.</p>
@@ -145,9 +169,9 @@ function HuedleGame({ mode, onPractice }) {
           if (!g) return <div className="row" key={i}><span className="swatch" />{['H', 'S', 'L'].map((x) => <span key={x} className="cell empty">{x}</span>)}</div>;
           const j = judge(g, target);
           return (
-            <div className="row" key={i}>
+            <div className={`row${i === fresh ? ' new' : ''}`} key={i}>
               <span className="swatch" style={{ background: hsl(g.h, g.s, g.l) }} />
-              {['h', 's', 'l'].map((x) => <span key={x} className={`cell ${j[x].k}`}>{x.toUpperCase()} {symbol(j[x])}</span>)}
+              {['h', 's', 'l'].map((x, c) => <span key={x} style={{ '--c': c + 1 }} className={`cell ${j[x].k}`}>{x.toUpperCase()} {symbol(j[x])}</span>)}
             </div>
           );
         })}

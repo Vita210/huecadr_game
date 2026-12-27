@@ -107,3 +107,13 @@ export function useBest(key, total, done) {
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return Math.max(best, done ? total : 0);
 }
+
+// true selama beberapa saat setelah komponen muncul (untuk animasi masuk).
+export function useEnter(ms = 900) {
+  const [enter, setEnter] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setEnter(false), ms);
+    return () => clearTimeout(id);
+  }, [ms]);
+  return enter;
+}

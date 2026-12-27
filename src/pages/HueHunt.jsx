@@ -5,7 +5,7 @@ import { HUNT } from '../data/levels.js';
 import { clamp, hsl, rand } from '../lib/color.js';
 import { cleared, noteFor, TIMED_COLS, timedRows } from '../lib/rows.js';
 import { starsFor } from '../lib/scoring.js';
-import { useBest, useTimedRounds } from '../lib/timing.js';
+import { useBest, useEnter, useTimedRounds } from '../lib/timing.js';
 
 export default function HueHunt() {
   const [n, setN] = useState(0);
@@ -48,6 +48,7 @@ function HuntRound({ round, status, R, setFound }) {
   const [foundSet, setFoundSet] = useState(() => new Set());
   const foundRef = useRef(new Set()); // sumber kebenaran, aman untuk ketukan beruntun cepat
   const [bad, setBad] = useState(null);
+  const enter = useEnter(1000);
 
   useEffect(() => { R.setProgress({ correct: 0, total: HUNT.odd, misses: 0 }); setFound(0); }, []); // eslint-disable-line
 
@@ -67,10 +68,10 @@ function HuntRound({ round, status, R, setFound }) {
   };
 
   return (
-    <div className="tiles" style={{ '--cols': HUNT.cols }} role="group" aria-label="Color tiles">
+    <div className={`tiles${enter ? ' enter' : ''}${status === 'between' ? ' cleared' : ''}`} style={{ '--cols': HUNT.cols }} role="group" aria-label="Color tiles">
       {Array.from({ length: total }, (_, i) => (
         <button key={i} className={`tile${foundSet.has(i) ? ' found' : ''}${bad === i ? ' miss' : ''}`}
-          style={{ background: setup.odd.has(i) ? setup.different : setup.normal }} onClick={() => click(i)}
+          style={{ background: setup.odd.has(i) ? setup.different : setup.normal, '--i': i }} onClick={() => click(i)}
           aria-label={`Tile ${i + 1}${foundSet.has(i) ? ', found' : ''}`} />
       ))}
     </div>

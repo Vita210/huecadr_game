@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GameHead, Meta } from '../components/Game.jsx';
 import Result from '../components/Result.jsx';
 import { SWAP } from '../data/levels.js';
 import { hsl, rand, shuffle } from '../lib/color.js';
 import { cleared, noteFor, TIMED_COLS, timedRows } from '../lib/rows.js';
 import { starsFor } from '../lib/scoring.js';
-import { useBest, useTimedRounds } from '../lib/timing.js';
+import { useBest, useEnter, useTimedRounds } from '../lib/timing.js';
 
 const DBG = import.meta.env.MODE === 'test';
 const DIFFS = [
@@ -81,9 +81,30 @@ function SwapRound({ n, span, status, R }) {
   const [hues] = useState(() => { const h0 = rand(0, 359); return Array.from({ length: n }, (_, i) => h0 + (span * i) / (n - 1)); });
   const [order, setOrder] = useState(() => makeOrder(n)); // order[posisi] = nomor batang
   const [sel, setSel] = useState(null);
+  const enter = useEnter(900);
+  const els = useRef({});
+  const tops = useRef({});
   const correctOf = (o) => o.filter((b, p) => b === p).length;
 
   useEffect(() => { R.setProgress({ correct: correctOf(order), total: n, misses: 0 }); }, []); // eslint-disable-line
+
+  // FLIP: setelah urutan berubah, batang yang berpindah meluncur dari posisi lamanya ke posisi baru.
+  useLayoutEffect(() => {
+    order.forEach((b) => {
+      const el = els.current[b];
+      if (!el) return;
+      const now = el.getBoundingClientRect().top;
+      const prev = tops.current[b];
+      if (prev !== undefined && Math.abs(prev - now) > 1) {
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${prev - now}px)`;
+        el.getBoundingClientRect();
+        el.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1)';
+        el.style.transform = '';
+      }
+      tops.current[b] = now;
+    });
+  }, [order]);
 
   const click = (p) => {
     if (status !== 'playing' || p === 0 || p === n - 1) return;
@@ -99,9 +120,10 @@ function SwapRound({ n, span, status, R }) {
   };
 
   return (
-    <div className="bars" role="group" aria-label="Color bars">
+    <div className={`bars${enter ? ' enter' : ''}${status === 'between' ? ' cleared' : ''}`} role="group" aria-label="Color bars">
       {order.map((b, p) => (
-        <button key={b} className={`bar${sel === p ? ' sel' : ''}`} style={{ background: hsl(hues[b], 72, 58) }}
+        <button key={b} ref={(el) => { els.current[b] = el; }} className={`bar${sel === p ? ' sel' : ''}`}
+          style={{ background: hsl(hues[b], 72, 58), '--i': p }}
           onClick={() => click(p)} aria-label={`Bar ${p + 1}${p === 0 || p === n - 1 ? ', locked' : ''}`}
           aria-pressed={sel === p} {...(DBG ? { 'data-i': b } : {})}>
           {(p === 0 || p === n - 1) && <i className="dot" />}

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { GameHead, Meta } from '../components/Game.jsx';
+import Count from '../components/Count.jsx';
 import Result from '../components/Result.jsx';
 import { ECHO } from '../data/levels.js';
 import { clamp, fmtTime, hsvCss, hueDiff, rand } from '../lib/color.js';
@@ -113,6 +114,7 @@ function EchoGame({ onAgain }) {
           <span className="pill">{fmtTime(timer.left)}</span>
         </div>
       )}
+      {phase === 'memorize' && <div className="timebar"><i key={round} style={{ animationDuration: `${ECHO.memorize[round]}s` }} /></div>}
       {phase === 'pick' && (
         <div className="pick">
           <div className="block short" style={{ background: css(pick) }} aria-label="Your current pick" role="img" />
@@ -127,7 +129,7 @@ function EchoGame({ onAgain }) {
             <div className="block mid" style={{ background: css(last.target) }}><span className="memo">Target</span></div>
             <div className="block mid" style={{ background: css(last.pick) }}><span className="memo">Your Pick</span></div>
           </div>
-          <p className="closeness">{last.closeness}%</p>
+          <p className="closeness"><Count to={last.closeness} ms={700} />%</p>
           <p className="muted sm center">+{last.points} points</p>
           <button className="btn primary" onClick={next}>{round >= SCORE.rounds - 1 ? 'See Results' : 'Next Round'}</button>
         </div>
