@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { GAMES } from '../data/games.js';
 import { PREVIEWS } from '../components/Previews.jsx';
-import { gradientGrid } from '../lib/color.js';
+import Mandala from '../components/Mandala.jsx';
 
-const HERO = gradientGrid(8, 5, { hue: 270, hSpan: 145, vShift: 20, lTop: 80, lBottom: 58, s: 90 });
 const LINE1 = ['A', 'little', 'color'];
 const LINE2 = ['a', 'lot', 'of', 'fun'];
 
@@ -23,12 +22,7 @@ export default function Home() {
           </h1>
           <Link to="/huedle" className="btn primary inline">Play Daily Huedle</Link>
         </div>
-        <div className="hero-grid" aria-hidden="true">
-          {HERO.map((t, i) => {
-            const odd = i === HERO.length - 1; // satu kotak "salah tempat", berdenyut seperti di Hue Hunt
-            return <i key={i} className={odd ? 'odd' : ''} style={{ '--x': i % 8, '--y': Math.floor(i / 8), background: odd ? 'hsl(135, 70%, 62%)' : t.css }} />;
-          })}
-        </div>
+        <div className="hero-art"><Mandala /></div>
       </section>
       <section className="cards" aria-label="Games">
         {GAMES.map((g, idx) => {

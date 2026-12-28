@@ -43,8 +43,6 @@ h1, h2, h3, p { margin: 0; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: 24px 0 40px; }
 .hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -1px; margin-bottom: 24px; }
 .rainbow { background: linear-gradient(90deg, #ff5f7e, #ffb84d, #e8e84a, #5be37a, #5bb8ff, #8b6bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 460px; justify-self: end; width: 100%; }
-.hero-grid i { aspect-ratio: 1; border-radius: 6px; display: block; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .game-card { display: flex; flex-direction: column; gap: 6px; }
 .game-card h2 { font-size: 17px; margin-top: 8px; }
@@ -130,8 +128,7 @@ tfoot td { font-weight: 700; } .num { text-align: right; }
 /* ---------- Responsif ---------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 8px; }
-  .hero-grid { justify-self: start; max-width: 100%; }
-  .cards { grid-template-columns: repeat(2, 1fr); }
+    .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
   .burger { display: flex; }
@@ -190,9 +187,6 @@ tfoot td { font-weight: 700; } .num { text-align: right; }
 .hero h1 .rainbow { background: linear-gradient(90deg, #ff5f7e, #ffb84d, #e8e84a, #5be37a, #5bb8ff, #8b6bff, #ff5f7e); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .6s cubic-bezier(.2, .8, .2, 1) backwards, sheen 5s linear infinite; }
 .hero .btn { animation: fadeUp .6s ease backwards; animation-delay: .8s; }
-.hero-grid i { animation: pop .5s cubic-bezier(.2, .8, .2, 1) both, wave 5s ease-in-out infinite;
-  animation-delay: calc(var(--x) * 70ms + var(--y) * 55ms + 300ms), calc(1.4s + var(--x) * 190ms + var(--y) * 150ms); }
-.hero-grid i.odd { animation: pop .5s cubic-bezier(.2, .8, .2, 1) both, ringOut 1.8s ease-out infinite; animation-delay: 1.2s, 2.2s; }
 
 /* Kartu game */
 .cards .card { animation: fadeUp .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 90ms + 500ms); }
@@ -208,22 +202,13 @@ tfoot td { font-weight: 700; } .num { text-align: right; }
   40%, 78% { transform: translateY(calc(200% + 12px)); box-shadow: 0 0 0 0 #fff; } 92%, 100% { transform: none; } }
 @keyframes swapUp { 0%, 18% { transform: none; box-shadow: 0 0 0 0 #fff; } 22%, 32% { transform: none; box-shadow: 0 0 0 3px #fff; }
   40%, 78% { transform: translateY(calc(-200% - 12px)); box-shadow: 0 0 0 0 #fff; } 92%, 100% { transform: none; } }
-/* Huedle (geser slider, tebakan makin dekat, kotak umpan balik berubah hijau) */
-.pv-huedle { display: flex; flex-direction: column; gap: 9px; padding: 12px; background: var(--card2); }
-.hd-top { display: flex; gap: 8px; flex: 1; min-height: 0; }
-.hd-swatch { flex: 1; border-radius: 10px; animation: hdColor 6s ease-in-out infinite; }
-.hd-target { width: 34%; border-radius: 10px; background: hsl(8, 52%, 55%); outline: 2px dashed #fff; outline-offset: -4px; }
-@keyframes hdColor { 0% { background: hsl(200, 40%, 55%); } 35% { background: hsl(60, 60%, 55%); } 75%, 100% { background: hsl(8, 52%, 55%); } }
-.hd-track { position: relative; height: 8px; border-radius: 4px; }
-.hd-track.h { background: linear-gradient(90deg, hsl(0,75%,55%), hsl(60,75%,55%), hsl(120,75%,55%), hsl(180,75%,55%), hsl(240,75%,55%), hsl(300,75%,55%), hsl(360,75%,55%)); }
-.hd-track.s { background: linear-gradient(90deg, #8a8a8a, hsl(8,100%,55%)); } .hd-track.l { background: linear-gradient(90deg, #000, hsl(8,50%,50%), #fff); }
-.hd-thumb { position: absolute; top: -4px; width: 6px; height: 16px; border-radius: 3px; background: #fff; border: 1.5px solid #14141b; }
-.hd-thumb.h { animation: thH 6s ease-in-out infinite; } .hd-thumb.s { animation: thS 6s ease-in-out infinite; } .hd-thumb.l { animation: thL 6s ease-in-out infinite; }
-@keyframes thH { 0% { left: 55%; } 35% { left: 17%; } 75%, 100% { left: 2%; } }
-@keyframes thS { 0% { left: 20%; } 35% { left: 40%; } 75%, 100% { left: 52%; } }
-@keyframes thL { 0% { left: 80%; } 35% { left: 70%; } 75%, 100% { left: 55%; } }
-.hd-chips { display: flex; gap: 6px; } .hd-chips b { flex: 1; height: 18px; border-radius: 6px; animation: chip 6s ease-in-out infinite; animation-delay: calc(var(--n) * .35s); }
-@keyframes chip { 0%, 12% { background: #d3d1c7; } 35%, 55% { background: #e9c46a; } 75%, 100% { background: #34b5a4; } }
+/* Huedle (warna tebakan bergeser sampai sama dengan target) */
+.pv-huedle { display: flex; gap: 10px; padding: 14px; background: var(--card2); }
+.hd-swatch { flex: 1; border-radius: 10px; animation: hdColor 5s ease-in-out infinite; }
+.hd-target { flex: 1; border-radius: 10px; background: hsl(8, 52%, 55%); outline: 2px dashed #fff; outline-offset: -5px; }
+.hd-check { position: absolute; left: 25%; top: 50%; translate: -50% -50%; width: 38px; height: 38px; border-radius: 50%; background: #34b5a4; color: #14141b; display: grid; place-items: center; font-weight: 700; font-size: 20px; animation: hdCheck 5s ease-in-out infinite; }
+@keyframes hdColor { 0%, 8% { background: hsl(200, 45%, 55%); } 55%, 100% { background: hsl(8, 52%, 55%); } }
+@keyframes hdCheck { 0%, 58% { opacity: 0; scale: .4; } 66%, 92% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .4; } }
 /* Off Hue (ketuk dua kotak yang tertukar, pair ditemukan) */
 .pv-off i:nth-child(6) { animation: offA 5s ease-in-out infinite; } .pv-off i:nth-child(7) { animation: offB 5s ease-in-out infinite; }
 @keyframes offA { 0%, 15% { box-shadow: inset 0 0 0 0 #fff; } 18%, 44% { box-shadow: inset 0 0 0 4px #fff; } 50%, 88% { box-shadow: inset 0 0 0 4px #34b5a4; transform: scale(.94); } 100% { box-shadow: inset 0 0 0 0 #fff; transform: none; } }
@@ -273,3 +258,18 @@ tbody tr { animation: fadeUp .4s ease backwards; animation-delay: calc(var(--i) 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .confetti { display: none; }
 }
+
+/* Hero: mandala warna */
+.hero-art { width: 100%; max-width: 440px; aspect-ratio: 1; justify-self: end; }
+.mandala { width: 100%; height: 100%; display: block; overflow: visible; }
+.ring-g { transform-box: view-box; transform-origin: 50% 50%; animation: spin var(--spin) linear infinite; }
+.ring-g.rev { animation-direction: reverse; }
+.mandala .p { transform-box: fill-box; transform-origin: center;
+  animation: popS .55s cubic-bezier(.2, .8, .2, 1) both, waveS 5s ease-in-out infinite;
+  animation-delay: var(--d), calc(1.8s + var(--w)); }
+.mandala .core { transform-box: fill-box; transform-origin: center; animation: popS .6s cubic-bezier(.2, .8, .2, 1) .9s both, corePulse 2.4s ease-in-out 1.6s infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes popS { 0% { scale: .2; opacity: 0; } 60% { scale: 1.15; } 100% { scale: 1; opacity: 1; } }
+@keyframes waveS { 0%, 100% { scale: 1; filter: brightness(1); } 50% { scale: .82; filter: brightness(1.25); } }
+@keyframes corePulse { 0%, 100% { scale: 1; } 50% { scale: 1.35; } }
+@media (max-width: 900px) { .hero-art { justify-self: center; max-width: 360px; } }

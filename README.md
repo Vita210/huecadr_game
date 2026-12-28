@@ -34,7 +34,7 @@ src/
 
 ## Game rules in short
 
-- Hue Swap, Off Hue, Hue Hunt: 5 rounds, each with a time limit. A fully solved round scores
+- Hue Swap, Off Hue, Hue Hunt: 5 rounds, each with a time limit (Hue Swap: 15-50 s depending on level and difficulty). A fully solved round scores
   120 + up to 80 speed bonus. If time runs out the game ends and that round counts only what was correct.
   Off Hue counts per pair (-10 per miss). Hue Hunt: a wrong tap costs 3 seconds.
 - Hue Echo: 5 rounds. Time applies only to memorizing; picking has no limit. Points = closeness x 2.

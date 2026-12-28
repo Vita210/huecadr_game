@@ -10,9 +10,9 @@ export const PREVIEWS = {
   ),
   huedle: () => (
     <div className="pv pv-huedle" aria-hidden="true">
-      <div className="hd-top"><div className="hd-swatch" /><div className="hd-target" /></div>
-      {['h', 's', 'l'].map((k) => <div key={k} className={`hd-track ${k}`}><i className={`hd-thumb ${k}`} /></div>)}
-      <div className="hd-chips">{range(3).map((i) => <b key={i} style={{ '--n': i }} />)}</div>
+      <div className="hd-swatch" />
+      <div className="hd-target" />
+      <span className="hd-check">✓</span>
     </div>
   ),
   off: () => {
