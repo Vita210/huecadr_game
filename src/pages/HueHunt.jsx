@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { GameHead, Meta } from '../components/Game.jsx';
 import Result from '../components/Result.jsx';
 import { HUNT } from '../data/levels.js';
-import { clamp, hsl, rand } from '../lib/color.js';
-import { cleared, noteFor, TIMED_COLS, timedRows } from '../lib/rows.js';
+import { clamp, fmtTime, hsl, rand } from '../lib/color.js';
+import { noteFor, TIMELINE_COLS, timelineCleared, timelineRows } from '../lib/rows.js';
 import { starsFor } from '../lib/scoring.js';
-import { useBest, useEnter, useTimedRounds } from '../lib/timing.js';
+import { useBest, useEnter, useTimelineRounds } from '../lib/timing.js';
 
 export default function HueHunt() {
   const [n, setN] = useState(0);
@@ -13,24 +13,24 @@ export default function HueHunt() {
 }
 
 function HuntGame({ onAgain }) {
-  const R = useTimedRounds(HUNT.time);
+  const R = useTimelineRounds(HUNT.total);
   const [found, setFound] = useState(0);
   const done = R.status === 'done';
-  const best = useBest('best:hunt', R.total, done);
+  const best = useBest('best:hunt2', R.total, done);
 
   if (done) {
     return (
       <div className="wrap">
         <Result title="Hue Hunt" score={R.total} stars={starsFor(R.total)} note={noteFor(R.reason, R.results)}
-          stats={[['Levels Cleared', `${cleared(R.results)} / 5`], ['Best', best]]}
-          cols={TIMED_COLS} rows={timedRows(R.results)} onAgain={onAgain} />
+          stats={[['Levels Cleared', `${timelineCleared(R.results)} / 5`], ['Time Left', R.reason === 'complete' ? fmtTime(R.leftAtEnd) : '0:00'], ['Best', best]]}
+          cols={TIMELINE_COLS} rows={timelineRows(R)} onAgain={onAgain} />
       </div>
     );
   }
   return (
     <div className="wrap game">
-      <GameHead title="Hue Hunt" desc={`Tap the tiles with a different shade. A wrong tap costs ${HUNT.penalty} seconds.`} />
-      <Meta left={`Round ${R.round + 1} / 5`} mid={`Found ${found} / ${HUNT.odd}`} time={R.timer.left} />
+      <GameHead title="Hue Hunt" desc={`Tap the tiles with a different shade. A wrong tap costs ${HUNT.penalty} seconds. All 5 rounds share one timer of ${fmtTime(HUNT.total)}.`} />
+      <Meta left={`Round ${R.round + 1} / 5`} mid={`Found ${found} / ${HUNT.odd}`} time={R.timer.left} urgentAt={10} />
       <HuntRound key={R.round} round={R.round} status={R.status} R={R} setFound={setFound} />
     </div>
   );

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Confetti from '../components/Confetti.jsx';
 import { GameHead } from '../components/Game.jsx';
 import { HUEDLE } from '../data/levels.js';
-import { dayCode, hsl, hueDiff, hueDir, rand, seeded } from '../lib/color.js';
+import { dayCode, hsl, hueDiff, rand, seeded } from '../lib/color.js';
 import { load, save } from '../lib/storage.js';
 
 const { maxGuesses: MAX, tolerance: TOL } = HUEDLE;
@@ -11,14 +11,15 @@ const grade = (d, [a, b]) => (d <= a ? 'exact' : d <= b ? 'close' : 'far');
 
 function judge(g, t) {
   return {
-    h: { k: grade(hueDiff(g.h, t.h), TOL.h), dir: hueDir(g.h, t.h) },
+    h: { k: grade(hueDiff(g.h, t.h), TOL.h), dir: t.h - g.h }, // arah mengikuti slider: positif = geser ke kanan
     s: { k: grade(Math.abs(g.s - t.s), TOL.s), dir: t.s - g.s },
     l: { k: grade(Math.abs(g.l - t.l), TOL.l), dir: t.l - g.l },
   };
 }
 const allExact = (j) => j.h.k === 'exact' && j.s.k === 'exact' && j.l.k === 'exact';
-const symbol = (x) => (x.k === 'exact' ? '✓' : x.dir > 0 ? '↑' : '↓');
-const makeTarget = (rng = Math.random) => ({ h: rand(0, 359, rng), s: rand(35, 90, rng), l: rand(30, 75, rng), scene: rand(0, 2, rng) });
+const symbol = (x) => (x.k === 'exact' ? '✓' : x.dir > 0 ? '→' : '←');
+const word = (x) => (x.k === 'exact' ? 'exact' : x.dir > 0 ? 'move right' : 'move left');
+const makeTarget = (rng = Math.random) => ({ h: rand(30, 330, rng), s: rand(35, 90, rng), l: rand(30, 75, rng), scene: rand(0, 2, rng) });
 
 function streakNow() {
   const s = load('huedle:streak', { date: 0, count: 0 });
@@ -98,13 +99,20 @@ function Scene({ t }) {
   );
 }
 
-function Slider({ label, min, max, value, onChange, track }) {
+// Slider dengan tanda posisi tebakan terakhir dan panah arah di sampingnya.
+// ← = geser ke kiri, → = geser ke kanan, ✓ = sudah tepat.
+function Slider({ label, min, max, value, onChange, track, last, verdict }) {
+  const p = last == null ? 0 : ((last - min) / (max - min)) * 100;
   return (
-    <label className="slider">
+    <div className="slider">
       <span>{label}</span>
-      <input type="range" min={min} max={max} value={value} style={{ '--trek': track }} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
+      <div className="trackwrap">
+        <input type="range" min={min} max={max} value={value} style={{ '--trek': track }} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
+        {last != null && <i className={`lastmark ${verdict.k}`} style={{ left: `calc(${p}% + ${((0.5 - p / 100) * 13).toFixed(2)}px)` }} aria-hidden="true" />}
+      </div>
       <output>{value}</output>
-    </label>
+      <span className={`hint ${verdict ? verdict.k : ''}`} aria-label={verdict ? `${label}: ${word(verdict)}` : undefined}>{verdict ? symbol(verdict) : ''}</span>
+    </div>
   );
 }
 
@@ -114,6 +122,8 @@ function HuedleGame({ code }) {
   const [cur, setCur] = useState({ h: 180, s: 50, l: 50 });
   const [fresh, setFresh] = useState(-1); // indeks tebakan yang baru dikirim (untuk animasi balik kartu)
   const won = guesses.some((g) => allExact(judge(g, target)));
+  const lastGuess = guesses[guesses.length - 1];
+  const lastJ = lastGuess ? judge(lastGuess, target) : null;
   const over = won || guesses.length >= MAX;
 
   const submit = () => {
@@ -152,13 +162,13 @@ function HuedleGame({ code }) {
       <GameHead title="Huedle" desc="Slide H, S, and L to match the circled color. A new picture arrives every day." />
       <div className="scene"><Scene t={target} /></div>
       <section className="card controls">
-        <p className="muted sm">Green is exact, yellow is close, gray is far. Arrows show which way to move the slider. You have {MAX} guesses.</p>
+        <p className="muted sm">Green is exact, yellow is close, gray is far. <b>←</b> means slide that slider left, <b>→</b> means slide it right. The mark on each slider shows your last guess. You have {MAX} guesses.</p>
         <div className="ctl">
           <span className="swatch big" style={{ background: hsl(cur.h, cur.s, cur.l) }} />
           <div className="sliders">
-            <Slider label="H" min={0} max={360} value={cur.h} onChange={(h) => setCur({ ...cur, h })} track={`linear-gradient(90deg,${rainbow})`} />
-            <Slider label="S" min={0} max={100} value={cur.s} onChange={(s) => setCur({ ...cur, s })} track={`linear-gradient(90deg,${hsl(cur.h, 0, cur.l)},${hsl(cur.h, 100, cur.l)})`} />
-            <Slider label="L" min={0} max={100} value={cur.l} onChange={(l) => setCur({ ...cur, l })} track={`linear-gradient(90deg,#000,${hsl(cur.h, cur.s, 50)},#fff)`} />
+            <Slider label="H" last={lastGuess?.h} verdict={lastJ?.h} min={0} max={360} value={cur.h} onChange={(h) => setCur({ ...cur, h })} track={`linear-gradient(90deg,${rainbow})`} />
+            <Slider label="S" last={lastGuess?.s} verdict={lastJ?.s} min={0} max={100} value={cur.s} onChange={(s) => setCur({ ...cur, s })} track={`linear-gradient(90deg,${hsl(cur.h, 0, cur.l)},${hsl(cur.h, 100, cur.l)})`} />
+            <Slider label="L" last={lastGuess?.l} verdict={lastJ?.l} min={0} max={100} value={cur.l} onChange={(l) => setCur({ ...cur, l })} track={`linear-gradient(90deg,#000,${hsl(cur.h, cur.s, 50)},#fff)`} />
           </div>
         </div>
         <button className="btn primary" onClick={submit}>Guess</button>

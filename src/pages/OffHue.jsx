@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { GameHead, Meta } from '../components/Game.jsx';
 import Result from '../components/Result.jsx';
 import { OFF } from '../data/levels.js';
-import { gradientGrid, rand } from '../lib/color.js';
-import { cleared, noteFor, TIMED_COLS, timedRows } from '../lib/rows.js';
+import { fmtTime, gradientGrid, rand } from '../lib/color.js';
+import { noteFor, TIMELINE_COLS, timelineCleared, timelineRows } from '../lib/rows.js';
 import { starsFor } from '../lib/scoring.js';
-import { useBest, useEnter, useTimedRounds } from '../lib/timing.js';
+import { useBest, useEnter, useTimelineRounds } from '../lib/timing.js';
 
 const DBG = import.meta.env.MODE === 'test';
 
@@ -41,25 +41,25 @@ function makeRound(round) {
 }
 
 function OffGame({ onAgain }) {
-  const R = useTimedRounds(OFF.time);
+  const R = useTimelineRounds(OFF.total);
   const [found, setFound] = useState(0);
   const done = R.status === 'done';
-  const best = useBest('best:off', R.total, done);
+  const best = useBest('best:off2', R.total, done);
 
   if (done) {
     return (
       <div className="wrap">
         <Result title="Off Hue" score={R.total} stars={starsFor(R.total)} note={noteFor(R.reason, R.results)}
-          stats={[['Levels Cleared', `${cleared(R.results)} / 5`], ['Best', best]]}
-          cols={TIMED_COLS} rows={timedRows(R.results)} onAgain={onAgain} />
+          stats={[['Levels Cleared', `${timelineCleared(R.results)} / 5`], ['Time Left', R.reason === 'complete' ? fmtTime(R.leftAtEnd) : '0:00'], ['Best', best]]}
+          cols={TIMELINE_COLS} rows={timelineRows(R)} onAgain={onAgain} />
       </div>
     );
   }
   const pairs = OFF.pairs[R.round];
   return (
     <div className="wrap game">
-      <GameHead title="Off Hue" desc="The gradient is almost in order, but some tiles were swapped. Tap the two tiles that were swapped, one pair at a time. Each round has its own time limit." />
-      <Meta left={`Round ${R.round + 1} / 5`} mid={`Found ${found} / ${pairs} ${pairs === 1 ? 'pair' : 'pairs'}`} time={R.timer.left} />
+      <GameHead title="Off Hue" desc={`The gradient is almost in order, but some tiles were swapped. Tap the two tiles that were swapped, one pair at a time. All 5 rounds share one timer of ${fmtTime(OFF.total)}.`} />
+      <Meta left={`Round ${R.round + 1} / 5`} mid={`Found ${found} / ${pairs} ${pairs === 1 ? 'pair' : 'pairs'}`} time={R.timer.left} urgentAt={10} />
       <OffRound key={R.round} round={R.round} status={R.status} R={R} setFound={setFound} />
     </div>
   );

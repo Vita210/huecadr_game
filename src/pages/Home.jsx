@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { GAMES } from '../data/games.js';
 import { PREVIEWS } from '../components/Previews.jsx';
-import Mandala from '../components/Mandala.jsx';
+import ColorFlowers from '../components/ColorFlowers.jsx';
 
 const LINE1 = ['A', 'little', 'color'];
 const LINE2 = ['a', 'lot', 'of', 'fun'];
@@ -22,7 +22,7 @@ export default function Home() {
           </h1>
           <Link to="/huedle" className="btn primary inline">Play Daily Huedle</Link>
         </div>
-        <div className="hero-art"><Mandala /></div>
+        <div className="hero-art"><ColorFlowers /></div>
       </section>
       <section className="cards" aria-label="Games">
         {GAMES.map((g, idx) => {

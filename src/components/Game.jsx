@@ -12,8 +12,8 @@ export function GameHead({ title, desc, children }) {
 }
 
 // Baris info di atas area bermain: ronde, progres, dan pil waktu (berdenyut merah di 5 detik terakhir).
-export function Meta({ left, mid, right, time }) {
-  const urgent = time != null && time > 0 && time <= 5;
+export function Meta({ left, mid, right, time, urgentAt = 5 }) {
+  const urgent = time != null && time > 0 && time <= urgentAt;
   return (
     <div className="meta">
       <span>{left}</span>

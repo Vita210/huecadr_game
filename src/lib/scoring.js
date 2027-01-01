@@ -16,5 +16,14 @@ export function roundPoints({ correct, total, timeLeft = 0, limit = 1, misses = 
   return Math.max(0, Math.round(p - misses * SCORE.missPenalty));
 }
 
+// Game dengan satu garis waktu untuk seluruh 5 ronde (Off Hue dan Hue Hunt):
+// tiap ronde bernilai maks 160 (dari yang benar), ditambah bonus maks 200 dari sisa waktu
+// kalau kelima ronde selesai. Total maksimal tetap 1000.
+export const TIMELINE = { accuracy: 160, bonus: 200 };
+export function timelinePoints({ correct, total, misses = 0 }) {
+  if (!total) return 0;
+  return Math.max(0, Math.round((TIMELINE.accuracy * correct) / total - misses * SCORE.missPenalty));
+}
+
 export const starsFor = (score) =>
   score >= SCORE.threeStars ? 3 : score >= SCORE.twoStars ? 2 : 1;
